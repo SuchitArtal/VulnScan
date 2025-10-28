@@ -1,0 +1,36 @@
+{
+  "name": "vulnscan-cli",
+  "version": "1.0.0",
+  "description": "CLI for automated web vulnerability scanning with OWASP ZAP integration.",
+  "bin": {
+    "vulnscan": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "test": "jest",
+    "lint": "eslint . --ext .ts",
+    "format": "prettier -w ."
+  },
+  "dependencies": {
+    "axios": "^1.6.7",
+  "chalk": "^4.1.2",
+    "commander": "^11.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.30",
+    "eslint": "^8.57.0",
+    "jest": "^29.7.0",
+    "prettier": "^3.2.5",
+    "ts-jest": "^29.1.2",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.4.5"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "license": "MIT"
+}

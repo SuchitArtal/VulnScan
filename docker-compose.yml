@@ -1,0 +1,25 @@
+version: '3.8'
+services:
+  backend:
+    build:
+      context: ./packages/backend
+      dockerfile: Dockerfile
+    environment:
+      - PORT=4000
+      - ZAP_URL=http://zap:8080
+      - ZAP_API_KEY=${ZAP_API_KEY:-}
+      - RATE_LIMIT_PER_MIN=120
+    ports:
+      - "4000:4000"
+    depends_on:
+      zap:
+        condition: service_started
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    container_name: vulnscan-zap
+    ports:
+      - "8080:8080"
+    command: >-
+      zap.sh -daemon -host 0.0.0.0 -port 8080
+      -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true
+      ${ZAP_API_KEY:+-config api.key=${ZAP_API_KEY}}
