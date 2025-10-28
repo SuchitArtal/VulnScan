@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { headersCheck } from '../scanner/headersCheck';
 import exposedFilesCheck from '../scanner/exposedFilesCheck';
-import { spider, activeScan, fetchAlerts, normalizeZapAlerts } from '../zap/zapClient';
+import { spider, activeScan, fetchAlerts, normalizeZapAlerts, waitForPassiveScanComplete } from '../zap/zapClient';
 import { mapSeverity } from '../utils/severity';
 
 const router = Router();
@@ -33,10 +33,12 @@ router.post('/light', async (req: Request, res: Response) => {
 router.post('/deep', async (req: Request, res: Response) => {
     const { url } = req.body as { url?: string };
     if (!url) return res.status(400).json({ error: 'url is required' });
-    try {
-        await spider(url);
-        await activeScan(url);
-        const alerts = await fetchAlerts(url);
+        try {
+            await spider(url);
+            await waitForPassiveScanComplete();
+            await activeScan(url);
+            await waitForPassiveScanComplete();
+            const alerts = await fetchAlerts(url);
         const zapFindings = normalizeZapAlerts(alerts).map(a => ({
             id: `${a.pluginId}:${a.name}`,
             type: a.name,
@@ -47,8 +49,9 @@ router.post('/deep', async (req: Request, res: Response) => {
             timestamp: new Date().toISOString(),
         }));
         return res.json({ type: 'deep', url, findings: zapFindings, generatedAt: new Date().toISOString() });
-    } catch (error) {
-        return res.status(500).json({ error: 'An error occurred during the deep scan.' });
+        } catch (error: any) {
+            const msg = error?.response?.data || error?.message || 'Deep scan failed';
+            return res.status(500).json({ error: String(msg) });
     }
 });
 
